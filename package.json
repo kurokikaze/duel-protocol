@@ -1,6 +1,6 @@
 {
   "name": "duel-protocol",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "repository": {
     "type": "git",
@@ -22,10 +22,10 @@
     "test": "node --test test/commands.test.js"
   },
   "peerDependencies": {
-    "moonlands": ">=0.50.1 <0.50.2"
+    "moonlands": ">=0.50.2 <0.50.3"
   },
   "devDependencies": {
-    "moonlands": "https://github.com/kurokikaze/moonlands/archive/refs/tags/v0.50.1.tar.gz",
+    "moonlands": "https://github.com/kurokikaze/moonlands/archive/refs/tags/v0.50.2.tar.gz",
     "typescript": "^5.7.2",
     "@types/node": "^18.7.10"
   }
