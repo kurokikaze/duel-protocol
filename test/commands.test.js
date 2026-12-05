@@ -13,6 +13,29 @@ import {
   ACTION_PLAY,
 } from 'moonlands/dist/esm/const.js';
 
+for (const player of [1, 2]) {
+  test(`captured creature power belongs to its effective controller ${player}`, () => {
+    const formerController = player === 1 ? 2 : 1;
+    const kelthet = new CardInGame(byName('Kelthet'), formerController).addEnergy(3);
+    const abaquist = new CardInGame(byName('Abaquist'), player).addEnergy(5);
+    const game = new State({ activePlayer: player, step: 1, zones: [
+      new Zone('In play', ZONE_TYPE_IN_PLAY, null).add([kelthet, abaquist]),
+      ...[1, 2].flatMap(id => [
+        new Zone('Magi', ZONE_TYPE_ACTIVE_MAGI, id).add([new CardInGame(byName('Grega'), id).addEnergy(10)]),
+        new Zone('Discard', ZONE_TYPE_DISCARD, id),
+      ]),
+    ] });
+    game.setPlayers(1, 2);
+    game.update(convertClientCommands({ type: ACTION_POWER, source: abaquist.id, power: 'Possess', player }, game));
+    game.update(convertClientCommands({ type: ACTION_RESOLVE_PROMPT, target: kelthet.id, player }, game));
+    assert.equal(game.state.prompt, false);
+    assert.equal(kelthet.data.controller, formerController);
+    const action = convertClientCommands({ type: ACTION_POWER, source: kelthet.id, power: 'Consume', player }, game);
+    assert.equal(action.source, kelthet);
+    assert.equal(action.player, player, 'Power metadata and notifications must use the current controller');
+  });
+}
+
 for (const effectType of ['effects/add_energy_to_magi', 'effects/remove_energy_from_magi']) {
   for (const mode of ['single', 'direct', 'metadata']) {
     test(`${effectType} preserves all ${mode} targets`, () => {

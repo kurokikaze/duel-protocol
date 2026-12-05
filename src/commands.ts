@@ -1806,7 +1806,7 @@ export function convertClientCommands(action: ClientAction, game: State): AnyEff
         }
 
         const power = powerSource.card.data.powers.find(power => power.name === action.power);
-        const player = powerSource.data.controller;
+        const player = game.modifyByStaticAbilities(powerSource, PROPERTY_CONTROLLER);
 
         if (!power) {
           return null
